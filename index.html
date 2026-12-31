@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HimaSins — AI Dating Copilot</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tg: {
+                            bg: '#0b0b11',
+                            surface: '#14141e',
+                            card: '#1b1b29',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050508;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        input, textarea {
+            user-select: text;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass {
+            background: rgba(20, 20, 30, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-animate {
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+        }
+
+        .swipe-card {
+            touch-action: none;
+            cursor: grab;
+        }
+        .swipe-card:active {
+            cursor: grabbing;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.55; }
+        }
+        .pulse-dot {
+            animation: pulse-dot 1.8s infinite ease-in-out;
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 1.2s linear infinite;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #28283a;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.65);
+            cursor: pointer;
+        }
+
+        .stamp {
+            pointer-events: none;
+            border-width: 3px;
+            letter-spacing: 0.14em;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.45);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 sm:p-4">
+
+    <!-- Мобильный фрейм Telegram Mini App -->
+    <div id="app-frame" class="relative w-full max-w-[430px] h-[100dvh] sm:h-[860px] bg-tg-bg sm:rounded-[38px] sm:border border-white/10 shadow-[0_0_70px_rgba(168,85,247,0.2)] flex flex-col overflow-hidden">
+
+        <!-- Фоновое неоновое свечение -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-64 h-64 bg-purple-600/20 rounded-full blur-[85px]"></div>
+        <div class="pointer-events-none absolute top-1/3 -right-24 w-64 h-64 bg-pink-600/15 rounded-full blur-[85px]"></div>
+        <div class="pointer-events-none absolute bottom-16 left-1/4 w-48 h-48 bg-cyan-500/10 rounded-full blur-[75px]"></div>
+
+        <!-- Шапка -->
+        <header class="relative z-20 px-4 pt-4 pb-3 flex items-center justify-between border-b border-white/5 glass">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 via-pink-500 to-cyan-400 p-[1.5px] shadow-lg shadow-purple-500/25">
+                    <div class="w-full h-full bg-tg-bg rounded-[10.5px] flex items-center justify-center">
+                        <span class="font-black text-xs bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">HS</span>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold leading-tight tracking-tight text-white">HimaSins</h1>
+                    <div class="flex items-center gap-1.5 text-[11px] text-gray-400">
+                        <span id="header-scout-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                        <span id="header-scout-text">Разведчик: Казань</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-cyan-300 flex items-center gap-1">
+                    <span>⚡</span> Copilot
+                </span>
+            </div>
+        </header>
+
+        <!-- Toast-уведомление -->
+        <div id="toast" class="pointer-events-none fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500/95 text-white text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-4 flex items-center gap-2 whitespace-nowrap">
+            <span id="toast-icon">✓</span>
+            <span id="toast-text">Готово</span>
+        </div>
+
+        <!-- Основной контент -->
+        <main class="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-24">
+
+            <!-- ==================== ВКЛАДКА 1: АНКЕТЫ ==================== -->
+            <section id="tab-discovery" class="h-full flex flex-col px-4 pt-3 pb-2">
+                <!-- Фильтры + обновление -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <button onclick="setFilter('all')" id="filter-all" class="filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md transition">Все</button>
+                        <button onclick="setFilter('Дайвинчик')" id="filter-Дайвинчик" class="filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition">Дайвинчик</button>
+                        <button onclick="setFilter('Бибиито')" id="filter-Бибиито" class="filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition">Бибиито</button>
+                    </div>
+                    <button id="refresh-btn" onclick="refreshFeedFromScout()" class="shrink-0 p-2 rounded-xl bg-white/5 border border-white/10 text-cyan-300 hover:bg-white/10 active:scale-95 transition flex items-center gap-1 text-[10px] font-semibold" title="Обновить ленту (Разведчик)">
+                        <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Счётчик очереди -->
+                <div class="flex items-center justify-between px-1 mb-2">
+                    <span class="text-[11px] text-gray-400">Свайпай вправо — в Копилот</span>
+                    <span id="queue-count" class="text-[11px] font-semibold text-purple-300">0 анкет</span>
+                </div>
+
+                <!-- Стек карточек -->
+                <div id="card-stack" class="relative flex-1 min-h-[410px] flex items-center justify-center">
+                    <!-- Рендер через JS -->
+                </div>
+
+                <!-- Кнопки действий -->
+                <div id="discovery-actions" class="mt-4 mb-1 flex items-center justify-center gap-5">
+                    <button onclick="triggerButtonDecision('skip')" class="w-15 h-15 p-4 rounded-full glass border border-red-500/35 text-red-400 hover:bg-red-500/20 active:scale-90 transition-all shadow-lg shadow-red-500/10" title="Скип">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+
+                    <button onclick="triggerButtonDecision('super')" class="w-12 h-12 rounded-full glass border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/20 active:scale-90 transition-all flex items-center justify-center shadow-lg shadow-cyan-500/15" title="Суперлайк / Приоритет">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                        </svg>
+                    </button>
+
+                    <button onclick="triggerButtonDecision('approve')" class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-600 via-pink-500 to-cyan-400 p-[2px] active:scale-90 transition-all shadow-[0_0_24px_rgba(236,72,153,0.45)]" title="Одобрить">
+                        <div class="w-full h-full rounded-full bg-tg-surface/90 hover:bg-transparent transition-colors flex items-center justify-center text-white">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 2: КОПИЛОТ ==================== -->
+            <section id="tab-copilot" class="hidden h-full flex flex-col">
+                <!-- Горизонтальная карусель одобренных девушек -->
+                <div class="px-4 pt-3 pb-2 border-b border-white/5 bg-tg-surface/40">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-gray-300 uppercase tracking-wider">Одобренные</span>
+                        <span id="matches-count-label" class="text-[10px] text-purple-300 font-semibold">0 диалогов</span>
+                    </div>
+                    <div id="matches-carousel" class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Рендер через JS -->
+                    </div>
+                </div>
+
+                <!-- Пустое состояние, если нет диалогов -->
+                <div id="copilot-empty" class="hidden flex-1 flex-col items-center justify-center p-6 text-center gap-3">
+                    <div class="text-4xl">💬</div>
+                    <h3 class="text-sm font-bold text-white">Пока нет одобренных анкет</h3>
+                    <p class="text-xs text-gray-400">Свайпни карточку вправо во вкладке «Анкеты», и она появится здесь.</p>
+                    <button onclick="switchTab('discovery')" class="px-4 py-2 rounded-xl bg-purple-600 text-xs font-semibold text-white">К анкетам</button>
+                </div>
+
+                <!-- Активный чат -->
+                <div id="copilot-workspace" class="flex-1 flex flex-col min-h-0">
+                    <!-- Виджет: Температура и статус диалога -->
+                    <div class="mx-4 mt-2.5 p-3 rounded-2xl glass border border-white/10">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span id="temp-label" class="text-xs font-bold text-orange-400">🔥 Общение яркое</span>
+                            <span id="temp-score" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-white">86%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-2">
+                            <div id="temp-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 transition-all duration-500" style="width: 86%"></div>
+                        </div>
+                        <p id="temp-verdict" class="text-[11px] text-gray-300 leading-snug">Отличный ритм! Пора добавить флирта или позвать на прогулку.</p>
+                    </div>
+
+                    <!-- Мини-история переписки -->
+                    <div id="chat-messages" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 flex flex-col gap-2 min-h-[120px]">
+                        <!-- Рендер через JS -->
+                    </div>
+
+                    <!-- Сгенерированные варианты -->
+                    <div id="suggestions-box" class="hidden px-4 pb-2 flex flex-col gap-1.5 max-h-52 overflow-y-auto no-scrollbar">
+                        <div class="flex items-center justify-between px-1">
+                            <span id="suggestions-title" class="text-[10px] font-bold uppercase tracking-wider text-purple-300">3 варианта под твой стиль</span>
+                            <button onclick="hideSuggestions()" class="text-[10px] text-gray-400 hover:text-white">Скрыть</button>
+                        </div>
+                        <div id="suggestions-list" class="flex flex-col gap-1.5"></div>
+                    </div>
+
+                    <!-- Панель ввода -->
+                    <div class="p-3 bg-tg-surface/95 border-t border-white/10 flex flex-col gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <input id="her-input" type="text" placeholder="Вставь последнее сообщение девушки..." class="flex-1 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/70 transition">
+                            <button onclick="insertQuickTestMessage()" class="px-2.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-[10px] font-semibold text-cyan-300 hover:bg-white/10 active:scale-95 transition whitespace-nowrap" title="Вставить тестовое сообщение">
+                                Тест
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="generateThreeReplies()" class="py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-[11px] font-bold shadow-lg shadow-purple-500/20 active:scale-[0.98] transition flex items-center justify-center gap-1">
+                                <span>✨</span> 3 варианта
+                            </button>
+                            <button onclick="generateKazanInvites()" class="py-2.5 rounded-xl bg-gradient-to-r from-cyan-600/80 to-blue-600/80 border border-cyan-400/30 text-white text-[11px] font-bold active:scale-[0.98] transition flex items-center justify-center gap-1">
+                                <span>🚶‍♀️</span> На прогулку
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 3: СТИЛЬ И РАЗВЕДЧИК ==================== -->
+            <section id="tab-style" class="hidden px-4 pt-3 pb-6 flex flex-col gap-4">
+                
+                <!-- Слайдеры стиля -->
+                <div class="p-4 rounded-2xl glass flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-white flex items-center gap-2"><span>🎭</span> Настройка стиля</h2>
+                        <span class="text-[10px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Сохраняется</span>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">Уровень юмора</span>
+                                <span id="val-humor" class="font-bold text-purple-300">75%</span>
+                            </div>
+                            <input type="range" id="slider-humor" min="0" max="100" value="75" class="w-full" oninput="onSliderChange('humor', this.value)">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">Дерзость / Флирт</span>
+                                <span id="val-bold" class="font-bold text-pink-300">60%</span>
+                            </div>
+                            <input type="range" id="slider-bold" min="0" max="100" value="60" class="w-full" oninput="onSliderChange('bold', this.value)">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-gray-300">Инициатива</span>
+                                <span id="val-init" class="font-bold text-cyan-300">80%</span>
+                            </div>
+                            <input type="range" id="slider-init" min="0" max="100" value="80" class="w-full" oninput="onSliderChange('init', this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Примеры моих фраз -->
+                <div class="p-4 rounded-2xl glass flex flex-col gap-3">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2"><span>💬</span> Примеры моих фраз/шуток</h2>
+                    <div id="phrases-list" class="flex flex-col gap-2">
+                        <!-- Рендер через JS -->
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="new-phrase-input" type="text" placeholder="Добавь свою коронную фразу..." class="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/60">
+                        <button onclick="addUserPhrase()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white active:scale-95 transition whitespace-nowrap">
+                            + Добавить
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Аккаунт-разведчик -->
+                <div class="p-4 rounded-2xl glass flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold text-white flex items-center gap-1.5"><span>🛰️</span> Аккаунт-разведчик</h2>
+                            <p class="text-[10px] text-gray-400">Изолированный поиск (без риска основе)</p>
+                        </div>
+                        <button id="scout-toggle" onclick="toggleScout()" class="w-12 h-6 rounded-full bg-purple-600 p-0.5 transition-colors relative">
+                            <div id="scout-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-6 transition-transform"></div>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-center">
+                        <div class="p-2 rounded-xl bg-white/5">
+                            <div class="text-[10px] text-gray-400">Статус</div>
+                            <div id="scout-status-badge" class="text-[11px] font-bold text-emerald-400 mt-0.5">Активен</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white/5">
+                            <div class="text-[10px] text-gray-400">Задержки</div>
+                            <div class="text-[11px] font-bold text-cyan-300 mt-0.5">5–20 сек</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white/5">
+                            <div class="text-[10px] text-gray-400">Сегодня</div>
+                            <div id="scout-today-count" class="text-[11px] font-bold text-white mt-0.5">24 анкеты</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Выводы ИИ-самообучения (Шаг 5 ТЗ) -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-purple-900/35 to-cyan-900/20 border border-purple-500/30 flex flex-col gap-3">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2"><span>🧠</span> Выводы ИИ-самообучения</h2>
+                    
+                    <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col gap-2">
+                        <p class="text-xs text-gray-200 leading-snug">
+                            <span class="text-emerald-400 font-bold">Инсайт #1:</span> В прошлых переписках вопросы с выбором повышали отклик на <b>+42%</b>. Рекомендуем поднять <b>Инициативу</b>.
+                        </p>
+                        <button onclick="applyAiInsight({init: 90, humor: 80}, 'Инициатива и юмор повышены!')" class="self-start px-3 py-1.5 rounded-lg bg-purple-600/80 hover:bg-purple-600 text-[10px] font-bold text-white transition active:scale-95">
+                            Применить к стилю
+                        </button>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col gap-2">
+                        <p class="text-xs text-gray-200 leading-snug">
+                            <span class="text-amber-400 font-bold">Инсайт #2:</span> Слишком резкий флирт в первых 2 сообщениях снижал температуру диалога. Рекомендуем сбавить <b>Дерзость</b>.
+                        </p>
+                        <button onclick="applyAiInsight({bold: 45}, 'Дерзость снижена до оптимальных 45%')" class="self-start px-3 py-1.5 rounded-lg bg-cyan-600/80 hover:bg-cyan-600 text-[10px] font-bold text-white transition active:scale-95">
+                            Применить к стилю
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Нижняя навигация -->
+        <nav class="absolute bottom-0 left-0 right-0 z-30 glass border-t border-white/10 px-4 pt-2 pb-5 sm:pb-3 flex items-center justify-around">
+            <button onclick="switchTab('discovery')" id="nav-discovery" class="nav-btn flex flex-col items-center gap-1 text-purple-400 transition-colors">
+                <div class="p-1.5 rounded-xl bg-purple-500/15 nav-icon-bg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/>
+                    </svg>
+                </div>
+                <span class="text-[10px] font-semibold">Анкеты</span>
+            </button>
+
+            <button onclick="switchTab('copilot')" id="nav-copilot" class="nav-btn relative flex flex-col items-center gap-1 text-gray-400 hover:text-gray-200 transition-colors">
+                <div class="p-1.5 rounded-xl nav-icon-bg relative">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <span id="nav-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[10px] font-semibold">Копилот</span>
+            </button>
+
+            <button onclick="switchTab('style')" id="nav-style" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-gray-200 transition-colors">
+                <div class="p-1.5 rounded-xl nav-icon-bg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                </div>
+                <span class="text-[10px] font-semibold">Стиль и бот</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // ==================== СОСТОЯНИЕ И LOCALSTORAGE ====================
+        const STORAGE_KEY = 'himasins_state_v2';
+
+        const DEFAULT_PROFILES = [
+            {
+                id: 1, name: 'Алина', age: 21, district: 'Вахитовский р-н', source: 'Дайвинчик',
+                match: 94, emoji: '🏛️', gradient: 'from-purple-600 via-fuchsia-600 to-pink-500',
+                bio: 'Учусь на архитектора. Вечерами гуляю у Чёрного озера и ищу лучший раф на Баумана. Люблю самоиронию.',
+                interests: ['Архитектура', 'Кофе', 'Плёнка'],
+                icebreaker: 'Привет! Как архитектор оценишь, насколько криво я сейчас пытаюсь придумать оригинальный подкат? 😅'
+            },
+            {
+                id: 2, name: 'Камила', age: 20, district: 'Ново-Савиновский', source: 'Бибиито',
+                match: 89, emoji: '🎧', gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
+                bio: 'Меломан, катаюсь на велике по Кремлёвской набережной. Инди-рок и спонтанные поездки — топ.',
+                interests: ['Музыка', 'Велосипед', 'Кино'],
+                icebreaker: 'Привет! Серьёзный вопрос: наушники на набережной или живая болтовня с кофе?'
+            },
+            {
+                id: 3, name: 'Дина', age: 22, district: 'Приволжский р-н', source: 'Дайвинчик',
+                match: 91, emoji: '✨', gradient: 'from-pink-600 via-rose-500 to-orange-500',
+                bio: 'Работаю в диджитале, обожаю котиков и вкусную еду. Без «просто посидеть в машине».',
+                interests: ['Маркетинг', 'Еда', 'Путешествия'],
+                icebreaker: 'Обещаю, никаких посиделок в машине. Сразу к делу: какое место в Казани у тебя в топе?'
+            },
+            {
+                id: 4, name: 'София', age: 19, district: 'Советский р-н', source: 'Бибиито',
+                match: 85, emoji: '💃', gradient: 'from-emerald-600 via-teal-600 to-cyan-500',
+                bio: 'Танцую, смотрю сериалы в оригинале. Ценю чувство юмора и лёгкость в общении.',
+                interests: ['Танцы', 'Сериалы', 'Спорт'],
+                icebreaker: 'Привет! Есть теория: по любимому сериалу можно понять, с кем будет круто погулять в центре. Проверим?'
+            },
+            {
+                id: 5, name: 'Элина', age: 23, district: 'Московский р-н', source: 'Дайвинчик',
+                match: 88, emoji: '📸', gradient: 'from-violet-600 via-indigo-600 to-purple-500',
+                bio: 'Фотограф, обожаю закаты у Чаши и фильтр-кофе на Профсоюзной.',
+                interests: ['Фото', 'Кофе', 'Закаты'],
+                icebreaker: 'Привет! Если скажу, что знаю лучший спот на закате у Чаши — засчитаешь за хороший старт? 😉'
+            }
+        ];
+
+        const EXTRA_SCOUT_BATCH = [
+            {
+                id: 10, name: 'Лейсан', age: 21, district: 'Вахитовский р-н', source: 'Бибиито',
+                match: 92, emoji: '🎨', gradient: 'from-fuchsia-600 via-pink-500 to-amber-500',
+                bio: 'Дизайнер интерьеров. Люблю выставки в Смене и прогулки по парку Горького.',
+                interests: ['Дизайн', 'Выставки', 'Кофе'],
+                icebreaker: 'Привет! Что важнее для идеального вечера: выставка в Смене или спонтанный кофе в центре?'
+            },
+            {
+                id: 11, name: 'Ясмина', age: 20, district: 'Кировский р-н', source: 'Дайвинчик',
+                match: 87, emoji: '🌙', gradient: 'from-blue-600 via-cyan-600 to-teal-500',
+                bio: 'Учусь на врача, поэтому особенно ценю тех, кто умеет рассмешить после пар.',
+                interests: ['Медицина', 'Юмор', 'Прогулки'],
+                icebreaker: 'Привет! Выписываю рецепт на хороший вечер: прогулка по набережной и ноль разговоров про учёбу.'
+            }
+        ];
+
+        const DEFAULT_STATE = {
+            matches: [
+                {
+                    id: 101, name: 'Ралина', age: 21, district: 'Вахитовский р-н', source: 'Дайвинчик',
+                    emoji: '🔥', gradient: 'from-violet-600 to-pink-500', score: 86,
+                    verdict: 'Отличный ритм! Пора добавить флирта или позвать на прогулку.',
+                    messages: [
+                        { sender: 'me', text: 'Привет! Если не напишу тебе сейчас, весь вечер буду гадать, какой сериал ты пересматриваешь 😅' },
+                        { sender: 'her', text: 'Привет)) Хаха, неплохо зашёл! Сейчас «Друзья», а ты?' },
+                        { sender: 'me', text: 'Классика одобрена! Я как раз ищу что-то новое.' },
+                        { sender: 'her', text: 'Кстати, ты сам из какого района Казани?' }
+                    ]
+                }
+            ],
+            style: { humor: 75, bold: 60, init: 80 },
+            phrases: [
+                'Звучит как отличный план, если не забудешь про кофе.',
+                'Обычно я не верю в совпадения, но тут интересно.'
+            ],
+            scoutOnline: true,
+            scoutToday: 24
+        };
+
+        let state = loadState();
+        let queue = [...DEFAULT_PROFILES];
+        let activeFilter = 'all';
+        let activeChatId = state.matches[0]?.id || null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return { ...structuredClone(DEFAULT_STATE), ...parsed };
+            } catch (e) {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        // ==================== НАВИГАЦИЯ ====================
+        function switchTab(tab) {
+            ['discovery', 'copilot', 'style'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.classList.remove('text-purple-400');
+                btn.classList.add('text-gray-400');
+                btn.querySelector('.nav-icon-bg').classList.remove('bg-purple-500/15');
+            });
+
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            const active = document.getElementById(`nav-${tab}`);
+            active.classList.remove('text-gray-400');
+            active.classList.add('text-purple-400');
+            active.querySelector('.nav-icon-bg').classList.add('bg-purple-500/15');
+
+            if (tab === 'copilot') renderCopilot();
+            if (tab === 'style') renderStyleTab();
+        }
+
+        // ==================== TOAST ====================
+        let toastTimer = null;
+        function showToast(text, icon = '✓') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // ==================== ВКЛАДКА 1: АНКЕТЫ + DRAG-AND-DROP ====================
+        function getFilteredQueue() {
+            if (activeFilter === 'all') return queue;
+            return queue.filter(p => p.source === activeFilter);
+        }
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.className = 'filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition';
+            });
+            const activeBtn = document.getElementById(`filter-${filter}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-chip px-3 py-1.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md transition';
+            }
+            renderCardStack();
+        }
+
+        function refreshFeedFromScout() {
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('animate-spin-slow');
+            showToast('Разведчик ищет новые анкеты...', '🛰️');
+
+            setTimeout(() => {
+                icon.classList.remove('animate-spin-slow');
+                const fresh = EXTRA_SCOUT_BATCH.map(p => ({ ...p, id: Date.now() + Math.floor(Math.random() * 1000) }));
+                queue = [...fresh, ...queue];
+                state.scoutToday += fresh.length;
+                saveState();
+                renderCardStack();
+                renderScoutUI();
+                showToast(`Найдено +${fresh.length} анкеты из Казани!`, '🔥');
+            }, 1100);
+        }
+
+        function renderCardStack() {
+            const stack = document.getElementById('card-stack');
+            const actions = document.getElementById('discovery-actions');
+            const list = getFilteredQueue();
+
+            document.getElementById('queue-count').textContent = `${list.length} ${getNoun(list.length, 'анкета', 'анкеты', 'анкет')}`;
+
+            if (list.length === 0) {
+                actions.classList.add('opacity-40', 'pointer-events-none');
+                stack.innerHTML = `
+                    <div class="w-full p-6 rounded-3xl glass text-center flex flex-col items-center gap-3">
+                        <div class="w-16 h-16 rounded-full bg-purple-500/15 flex items-center justify-center text-3xl">🛰️</div>
+                        <h3 class="text-sm font-bold text-white">Анкеты по фильтру закончились</h3>
+                        <p class="text-xs text-gray-400">Нажми кнопку обновления сверху, чтобы Разведчик подгрузил свежую пачку.</p>
+                        <button onclick="refreshFeedFromScout()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-xs font-bold text-white">
+                            Обновить ленту
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            actions.classList.remove('opacity-40', 'pointer-events-none');
+            stack.innerHTML = '';
+
+            const visible = list.slice(0, 2).reverse();
+            visible.forEach((p, idx) => {
+                const isTop = idx === visible.length - 1;
+                const card = document.createElement('div');
+                card.className = `absolute inset-0 w-full h-full rounded-[30px] overflow-hidden shadow-2xl border border-white/15 flex flex-col justify-end ${isTop ? 'z-10 swipe-card' : 'z-0 scale-[0.95] translate-y-3 opacity-60 card-animate'}`;
+                if (isTop) card.id = 'top-card';
+
+                card.innerHTML = `
+                    <div class="absolute inset-0 bg-gradient-to-br ${p.gradient}"></div>
+                    <div class="absolute top-[28%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner">
+                        <span class="text-6xl">${p.emoji}</span>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#09090f] via-[#09090f]/60 to-transparent"></div>
+
+                    <!-- Штампы свайпа -->
+                    <div id="stamp-approve" class="stamp absolute top-14 left-5 px-3 py-1 rounded-xl border-emerald-400 text-emerald-300 font-black text-xl -rotate-12 opacity-0 bg-emerald-950/30">ОДОБРЕНО</div>
+                    <div id="stamp-skip" class="stamp absolute top-14 right-5 px-3 py-1 rounded-xl border-red-400 text-red-300 font-black text-xl rotate-12 opacity-0 bg-red-950/30">СКИП</div>
+
+                    <!-- Верхние бейджи -->
+                    <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white">${p.source}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/25 backdrop-blur-md border border-emerald-400/40 text-[11px] font-extrabold text-emerald-300">${p.match}% Match</span>
+                    </div>
+
+                    <!-- Инфо -->
+                    <div class="relative z-10 p-5 flex flex-col gap-2">
+                        <div class="flex items-baseline gap-2">
+                            <h2 class="text-2xl font-black text-white">${p.name},</h2>
+                            <span class="text-xl font-semibold text-gray-200">${p.age}</span>
+                        </div>
+                        <div class="text-[11px] font-medium text-cyan-200 flex items-center gap-1">📍 Казань • ${p.district}</div>
+                        <p class="text-xs text-gray-200/95 leading-relaxed">${p.bio}</p>
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            ${p.interests.map(t => `<span class="px-2.5 py-1 rounded-lg bg-white/10 text-[10px] font-medium text-white border border-white/10">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+
+                stack.appendChild(card);
+                if (isTop) attachSwipeHandlers(card, p);
+            });
+        }
+
+        function attachSwipeHandlers(card, profile) {
+            let startX = 0, currentX = 0, isDragging = false;
+            const stampApprove = card.querySelector('#stamp-approve');
+            const stampSkip = card.querySelector('#stamp-skip');
+
+            const onPointerDown = (e) => {
+                isDragging = true;
+                startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+                card.style.transition = 'none';
+            };
+
+            const onPointerMove = (e) => {
+                if (!isDragging) return;
+                const x = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+                currentX = x - startX;
+                const rotate = currentX * 0.055;
+                card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+                const opacity = Math.min(Math.abs(currentX) / 95, 1);
+                if (currentX > 0) {
+                    stampApprove.style.opacity = opacity;
+                    stampSkip.style.opacity = 0;
+                } else {
+                    stampSkip.style.opacity = opacity;
+                    stampApprove.style.opacity = 0;
+                }
+            };
+
+            const onPointerUp = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease';
+
+                if (currentX > 95) {
+                    completeDecision(profile, 'approve', card);
+                } else if (currentX < -95) {
+                    completeDecision(profile, 'skip', card);
+                } else {
+                    card.style.transform = 'translateX(0px) rotate(0deg)';
+                    stampApprove.style.opacity = 0;
+                    stampSkip.style.opacity = 0;
+                }
+                currentX = 0;
+            };
+
+            card.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+        }
+
+        function triggerButtonDecision(type) {
+            const list = getFilteredQueue();
+            if (!list.length) return;
+            const profile = list[0];
+            const card = document.getElementById('top-card');
+            completeDecision(profile, type, card);
+        }
+
+        function completeDecision(profile, type, card) {
+            if (card) {
+                card.classList.add('card-animate');
+                if (type === 'skip') {
+                    card.style.transform = 'translateX(-135%) rotate(-18deg)';
+                } else if (type === 'super') {
+                    card.style.transform = 'translateY(-130%) scale(0.9)';
+                } else {
+                    card.style.transform = 'translateX(135%) rotate(18deg)';
+                }
+                card.style.opacity = '0';
+            }
+
+            setTimeout(() => {
+                queue = queue.filter(p => p.id !== profile.id);
+                if (type === 'approve' || type === 'super') {
+                    const newMatch = {
+                        id: Date.now(),
+                        name: profile.name,
+                        age: profile.age,
+                        district: profile.district,
+                        source: profile.source,
+                        emoji: profile.emoji,
+                        gradient: profile.gradient,
+                        score: type === 'super' ? 92 : 80,
+                        verdict: type === 'super' ? 'Приоритетная анкета! Отправь icebreaker первым.' : 'Отличный матч! Самое время начать диалог.',
+                        messages: [{ sender: 'me', text: profile.icebreaker }]
+                    };
+                    state.matches.unshift(newMatch);
+                    activeChatId = newMatch.id;
+                    saveState();
+                    updateNavBadge();
+                    showToast(type === 'super' ? `Суперлайк для ${profile.name}!` : `${profile.name} добавлена в Копилот`, type === 'super' ? '⭐' : '💜');
+                }
+                renderCardStack();
+            }, 260);
+        }
+
+        // ==================== ВКЛАДКА 2: КОПИЛОТ ====================
+        function updateNavBadge() {
+            document.getElementById('nav-badge').textContent = state.matches.length;
+        }
+
+        function renderCopilot() {
+            updateNavBadge();
+            document.getElementById('matches-count-label').textContent = `${state.matches.length} ${getNoun(state.matches.length, 'диалог', 'диалога', 'диалогов')}`;
+
+            const carousel = document.getElementById('matches-carousel');
+            const empty = document.getElementById('copilot-empty');
+            const workspace = document.getElementById('copilot-workspace');
+
+            if (state.matches.length === 0) {
+                empty.classList.remove('hidden');
+                empty.classList.add('flex');
+                workspace.classList.add('hidden');
+                carousel.innerHTML = '';
+                return;
+            }
+
+            empty.classList.add('hidden');
+            workspace.classList.remove('hidden');
+
+            if (!activeChatId || !state.matches.some(m => m.id === activeChatId)) {
+                activeChatId = state.matches[0].id;
+            }
+
+            carousel.innerHTML = state.matches.map(m => {
+                const isActive = m.id === activeChatId;
+                return `
+                    <button onclick="selectChat(${m.id})" class="shrink-0 flex flex-col items-center gap-1 transition active:scale-95">
+                        <div class="w-12 h-12 rounded-2xl p-[2px] ${isActive ? 'bg-gradient-to-tr from-purple-500 via-pink-500 to-cyan-400 shadow-lg shadow-pink-500/25' : 'bg-white/10'}">
+                            <div class="w-full h-full rounded-[14px] bg-gradient-to-br ${m.gradient} flex items-center justify-center text-lg">
+                                ${m.emoji}
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold ${isActive ? 'text-white' : 'text-gray-400'}">${m.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const chat = state.matches.find(m => m.id === activeChatId);
+            renderTempWidget(chat);
+            renderMessages(chat);
+        }
+
+        function selectChat(id) {
+            activeChatId = id;
+            hideSuggestions();
+            renderCopilot();
+        }
+
+        function renderTempWidget(chat) {
+            const label = document.getElementById('temp-label');
+            const scoreEl = document.getElementById('temp-score');
+            const bar = document.getElementById('temp-bar');
+            const verdict = document.getElementById('temp-verdict');
+
+            scoreEl.textContent = `${chat.score}%`;
+            bar.style.width = `${chat.score}%`;
+
+            if (chat.score >= 70) {
+                label.textContent = '🔥 Общение яркое';
+                label.className = 'text-xs font-bold text-orange-400';
+            } else if (chat.score >= 45) {
+                label.textContent = '😐 Нейтрально';
+                label.className = 'text-xs font-bold text-amber-300';
+            } else {
+                label.textContent = '❄️ Угасает';
+                label.className = 'text-xs font-bold text-cyan-400';
+            }
+            verdict.textContent = chat.verdict;
+        }
+
+        function renderMessages(chat) {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = chat.messages.map(m => `
+                <div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                    m.sender === 'me'
+                        ? 'self-end bg-gradient-to-r from-purple-600/90 to-pink-600/90 text-white rounded-br-sm shadow'
+                        : 'self-start bg-white/10 text-gray-100 rounded-bl-sm border border-white/5'
+                }">${m.text}</div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function insertQuickTestMessage() {
+            const samples = [
+                'Хаха, а ты смелый! А чем вообще занимаешься по вечерам?',
+                'Не знаю, сегодня как-то лень куда-то выходить...',
+                'Обожаю хороший кофе! Знаешь классное место в центре?'
+            ];
+            document.getElementById('her-input').value = samples[Math.floor(Math.random() * samples.length)];
+        }
+
+        function generateThreeReplies() {
+            const chat = state.matches.find(m => m.id === activeChatId);
+            if (!chat) return;
+
+            const input = document.getElementById('her-input');
+            const herText = input.value.trim();
+            if (herText) {
+                chat.messages.push({ sender: 'her', text: herText });
+                chat.score = Math.min(98, chat.score + (herText.length > 22 ? 4 : -5));
+                input.value = '';
+                saveState();
+                renderMessages(chat);
+                renderTempWidget(chat);
+            }
+
+            const { humor, bold, init } = state.style;
+            const userPhrase = state.phrases.length > 0 ? state.phrases[Math.floor(Math.random() * state.phrases.length)] : '';
+
+            const opt1 = humor >= 60
+                ? `Звучит подозрительно хорошо — я уже начинаю думать, что ты тоже используешь ИИ для ответов 😂`
+                : `Мне нравится твой настрой. Расскажи, что тебя сегодня больше всего порадовало?`;
+
+            const opt2 = bold >= 60
+                ? `Ладно, тут 1:0 в твою пользу. Придётся отыгрываться вживую 😉`
+                : `Очень тепло ответила! Похоже, нам точно есть о чём поболтать.`;
+
+            const opt3 = init >= 65
+                ? (userPhrase ? `${userPhrase} Кстати, ты больше за прогулку или уютную кофейню?` : `Давай честно: ты за спонтанный кофе или долгие переписки?`)
+                : `Кстати, а какой у тебя любимый район для вечерних прогулок?`;
+
+            showSuggestions([opt1, opt2, opt3], '3 варианта под твой стиль');
+        }
+
+        function generateKazanInvites() {
+            const invites = [
+                'Слушай, а что делаешь на днях? Может, пройдёмся по Кремлёвской набережной и возьмём кофе с собой?',
+                'Есть идея: встречаемся на Баумана, заходим в уютную кофейню на Профсоюзной, а потом к Чёрному озеру. Как тебе?',
+                'Я тут подумал — отличная погода, чтобы выбраться в парк Горького. Составишь компанию на часок? 😊'
+            ];
+            showSuggestions(invites, 'Приглашения на прогулку (Казань)');
+        }
+
+        function showSuggestions(options, title) {
+            const box = document.getElementById('suggestions-box');
+            document.getElementById('suggestions-title').textContent = title;
+            box.classList.remove('hidden');
+
+            document.getElementById('suggestions-list').innerHTML = options.map(opt => {
+                const escaped = opt.replace(/'/g, "\\'");
+                return `
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-purple-500/25 flex flex-col gap-2">
+                        <p class="text-xs text-gray-100 leading-snug">${opt}</p>
+                        <div class="flex gap-2">
+                            <button onclick="copyToClipboard('${escaped}')" class="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-semibold text-gray-200 transition">Скопировать</button>
+                            <button onclick="markSent('${escaped}')" class="flex-1 py-1.5 rounded-lg bg-purple-600/85 hover:bg-purple-600 text-[10px] font-bold text-white transition">Отправил</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function hideSuggestions() {
+            document.getElementById('suggestions-box').classList.add('hidden');
+        }
+
+        function copyToClipboard(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('Скопировано в буфер!', '📋');
+        }
+
+        function markSent(text) {
+            const chat = state.matches.find(m => m.id === activeChatId);
+            if (!chat) return;
+            chat.messages.push({ sender: 'me', text });
+            chat.score = Math.min(99, chat.score + 4);
+            chat.verdict = 'Отличный ход! Температура диалога выросла.';
+            saveState();
+            renderMessages(chat);
+            renderTempWidget(chat);
+            hideSuggestions();
+            showToast('Добавлено в историю диалога', '🔥');
+        }
+
+        // ==================== ВКЛАДКА 3: СТИЛЬ И РАЗВЕДЧИК ====================
+        function renderStyleTab() {
+            document.getElementById('slider-humor').value = state.style.humor;
+            document.getElementById('val-humor').textContent = `${state.style.humor}%`;
+            document.getElementById('slider-bold').value = state.style.bold;
+            document.getElementById('val-bold').textContent = `${state.style.bold}%`;
+            document.getElementById('slider-init').value = state.style.init;
+            document.getElementById('val-init').textContent = `${state.style.init}%`;
+
+            const list = document.getElementById('phrases-list');
+            list.innerHTML = state.phrases.map((ph, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-xs text-gray-200 leading-snug">${ph}</span>
+                    <button onclick="removePhrase(${idx})" class="text-gray-500 hover:text-red-400 text-xs px-1.5" title="Удалить">✕</button>
+                </div>
+            `).join('');
+
+            renderScoutUI();
+        }
+
+        function onSliderChange(key, value) {
+            state.style[key] = Number(value);
+            document.getElementById(`val-${key}`).textContent = `${value}%`;
+            saveState();
+        }
+
+        function addUserPhrase() {
+            const input = document.getElementById('new-phrase-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.phrases.push(val);
+            input.value = '';
+            saveState();
+            renderStyleTab();
+            showToast('Фраза добавлена в стиль!', '✨');
+        }
+
+        function removePhrase(idx) {
+            state.phrases.splice(idx, 1);
+            saveState();
+            renderStyleTab();
+        }
+
+        function applyAiInsight(changes, msg) {
+            state.style = { ...state.style, ...changes };
+            saveState();
+            renderStyleTab();
+            showToast(msg, '🧠');
+        }
+
+        function toggleScout() {
+            state.scoutOnline = !state.scoutOnline;
+            saveState();
+            renderScoutUI();
+            showToast(state.scoutOnline ? 'Разведчик запущен' : 'Разведчик на паузе', '🛰️');
+        }
+
+        function renderScoutUI() {
+            const btn = document.getElementById('scout-toggle');
+            const knob = document.getElementById('scout-knob');
+            const badge = document.getElementById('scout-status-badge');
+            const headerDot = document.getElementById('header-scout-dot');
+            const headerText = document.getElementById('header-scout-text');
+            document.getElementById('scout-today-count').textContent = `${state.scoutToday} ${getNoun(state.scoutToday, 'анкета', 'анкеты', 'анкет')}`;
+
+            if (state.scoutOnline) {
+                btn.className = 'w-12 h-6 rounded-full bg-purple-600 p-0.5 transition-colors relative';
+                knob.classList.add('translate-x-6');
+                badge.textContent = 'Активен';
+                badge.className = 'text-[11px] font-bold text-emerald-400 mt-0.5';
+                headerDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot';
+                headerText.textContent = 'Разведчик: Казань';
+            } else {
+                btn.className = 'w-12 h-6 rounded-full bg-gray-600 p-0.5 transition-colors relative';
+                knob.classList.remove('translate-x-6');
+                badge.textContent = 'Пауза';
+                badge.className = 'text-[11px] font-bold text-gray-400 mt-0.5';
+                headerDot.className = 'w-1.5 h-1.5 rounded-full bg-gray-500';
+                headerText.textContent = 'Разведчик: пауза';
+            }
+        }
+
+        function getNoun(n, one, two, five) {
+            n = Math.abs(n) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return five;
+            if (n1 > 1 && n1 < 5) return two;
+            if (n1 === 1) return one;
+            return five;
+        }
+
+        // ==================== СТАРТ ====================
+        window.onload = () => {
+            renderCardStack();
+            updateNavBadge();
+            renderScoutUI();
+        };
+    </script>
+</body>
+</html>
